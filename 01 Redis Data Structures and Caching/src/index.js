@@ -1,4 +1,6 @@
+
 import express from 'express';
+import { redis } from './redis.js'
 import { query, pool } from './db.js';
 
 const app = express();
@@ -21,3 +23,23 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
     process.exit(0);
   });
 }
+
+
+app.get('/products/:id', async (req, res) => {
+  const t0 = performance.now();
+  const key = `product:${req.params.id}`;
+
+  const cached = await redis.get(key);
+  if (cached) {
+    return res.json({ source: 'redis', ms: performance.now() - t0, data: JSON.parse(cached) });
+  }
+
+  const { rows } = await query(
+    'SELECT pg_sleep(0.1), * FROM products WHERE id = $1', // pg_sleep fakes a slow query
+    [req.params.id]
+  );
+  if (!rows[0]) return res.status(404).json({ error: 'not found' });
+
+  await redis.set(key, JSON.stringify(rows[0]), 'EX', 60);
+  res.json({ source: 'postgres', ms: performance.now() - t0, data: rows[0] });
+});
