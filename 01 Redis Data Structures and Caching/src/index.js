@@ -2,9 +2,17 @@
 import express from 'express';
 import { redis } from './redis.js'
 import { query, pool } from './db.js';
+import userRouter from '../routes/users.js';
+import stringsRouter from '../routes/strings.js';
+import profilesRouter from '../routes/profiles.js';
+import queueRouter from '../routes/queue.js';
 
 const app = express();
 app.use(express.json());
+app.use('/users', userRouter);
+app.use('/strings', stringsRouter);
+app.use('/profiles', profilesRouter);
+app.use('/queue', queueRouter);
 
 app.get('/health', async (req, res) => {
   const { rows } = await query('SELECT now() AS now');
