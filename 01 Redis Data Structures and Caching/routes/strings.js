@@ -58,7 +58,7 @@ router.post('/:key/incr', async (req, res) => {
 router.post('/:key/setnx', async (req, res) => {
   const { value } = req.body ?? {};
   if (value === undefined) return res.status(400).json({ error: 'value is required' });
-  const created = await redis.setnx(req.params.key, value); // 1 = set, 0 = already existed
+  const created = await redis.SETNX(req.params.key, value); // 1 = set, 0 = already existed
   res.status(created ? 201 : 409).json({ created: created === 1 });
 });
 
@@ -67,7 +67,7 @@ router.post('/:key/setnx', async (req, res) => {
 router.post('/:key/getset', async (req, res) => {
   const { value } = req.body ?? {};
   if (value === undefined) return res.status(400).json({ error: 'value is required' });
-  const old = await redis.getset(req.params.key, value);
+  const old = await redis.getSet(req.params.key, value);
   res.json({ old, new: value });
 });
 

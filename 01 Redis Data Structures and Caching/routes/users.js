@@ -15,7 +15,7 @@ router.post('/', async (req, res) => {
 
   try {
     const { rows } = await query(
-      'INSERT INTO users (name, email) VALUES ($1, $2) RETURNING id, name, email, created_at',
+      'INSERT INTO users (name, email) VALUES ($1, $2) RETURNING *',
       [name, email]
     );
     const user = rows[0];
